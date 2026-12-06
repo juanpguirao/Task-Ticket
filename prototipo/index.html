@@ -1,230 +1,289 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task-Ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
+  /* Layout: mesa de soporte — bandeja a la izquierda, conversación + ficha de clasificación a la derecha */
   :root {
-    --bg: #f5f6f8; --panel: #ffffff; --border: #e2e5ea; --text: #1c2230; --muted: #6b7385;
-    --accent: #3b5bdb; --accent-text: #ffffff; --hover: #f0f2f7; --sel: #e8edfc; --ok: #2f9e44; --bad: #d6336c;
-    --p1: #d6336c; --p2: #e8590c; --p3: #b08800; --p4: #2f9e44; --none: #868e96;
-    --p1-bg: #fde8ef; --p2-bg: #fff0e6; --p3-bg: #fff8db; --p4-bg: #e6f6ea; --none-bg: #eef0f2;
+    --bg: #f2f4f6; --surface: #ffffff; --sunken: #e9edf1; --line: #d9dfe6;
+    --fg: #17202a; --muted: #5a6676; --accent: #0d6b6b; --accent-fg: #ffffff; --accent-soft: #dcefee;
+    --note: #fff4cf; --note-line: #ecd68a;
+    --n1: #c92a2a; --n2: #d9480f; --n3: #a86b00; --n4: #1864ab; --n5: #5c6b7c;
+    --ok: #2b8a3e; --danger: #c92a2a;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #12151c; --panel: #1b1f29; --border: #2c3240; --text: #e6e9ef; --muted: #8d95a8;
-      --accent: #6c8cff; --accent-text: #0e1220; --hover: #232836; --sel: #252e4a;
-      --p3: #e0b400; --p1-bg: #3a1a26; --p2-bg: #3a2416; --p3-bg: #383015; --p4-bg: #18301f; --none-bg: #262a33;
+      --bg: #0f141a; --surface: #161d25; --sunken: #1d2630; --line: #2a3542;
+      --fg: #e3e8ee; --muted: #8b98a8; --accent: #45bdb4; --accent-fg: #062221; --accent-soft: #15322f;
+      --note: #352e14; --note-line: #6b5a1e;
+      --n1: #ff6b6b; --n2: #ff922b; --n3: #f2c14e; --n4: #4dabf7; --n5: #9aa7b6;
+      --ok: #51cf66; --danger: #ff6b6b; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #12151c; --panel: #1b1f29; --border: #2c3240; --text: #e6e9ef; --muted: #8d95a8;
-    --accent: #6c8cff; --accent-text: #0e1220; --hover: #232836; --sel: #252e4a;
-    --p3: #e0b400; --p1-bg: #3a1a26; --p2-bg: #3a2416; --p3-bg: #383015; --p4-bg: #18301f; --none-bg: #262a33;
+    --bg: #0f141a; --surface: #161d25; --sunken: #1d2630; --line: #2a3542;
+    --fg: #e3e8ee; --muted: #8b98a8; --accent: #45bdb4; --accent-fg: #062221; --accent-soft: #15322f;
+    --note: #352e14; --note-line: #6b5a1e;
+    --n1: #ff6b6b; --n2: #ff922b; --n3: #f2c14e; --n4: #4dabf7; --n5: #9aa7b6;
+    --ok: #51cf66; --danger: #ff6b6b; color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  button, select, input, textarea { font: inherit; color: inherit; }
-  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px; flex-wrap: wrap;
-    background: var(--panel); border-bottom: 1px solid var(--border); }
-  header h1 { font-size: 16px; margin: 0; flex: 1; }
-  .btn { border: 1px solid var(--border); background: var(--panel); padding: 6px 12px;
-    border-radius: 6px; cursor: pointer; }
-  .btn:hover { background: var(--hover); }
-  .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans);
+    display: flex; flex-direction: column; }
+  button, select, input, textarea, table { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .muted { color: var(--muted); }
+
+  header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px;
+    background: var(--surface); border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -.01em; margin-right: auto; display: flex; gap: 10px; align-items: baseline; }
+  .modo { font-size: 12px; color: var(--muted); }
+  .modo b { color: var(--ok); font-weight: 600; }
+  .btn { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  .btn:hover:not(:disabled) { background: var(--sunken); }
+  .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+  .btn.danger { color: var(--danger); }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn.sm { padding: 2px 8px; font-size: 12px; }
+  .btn.sm { padding: 3px 9px; font-size: 12px; }
 
-  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 12px 16px; }
-  .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 12px; cursor: pointer; border-left: 4px solid var(--c); }
-  .stat.on { outline: 2px solid var(--accent); }
-  .stat b { display: block; font-size: 20px; }
-  .stat span { color: var(--muted); font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 12px 16px; }
+  .stat { text-align: left; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--c);
+    border-radius: 6px; padding: 8px 12px; cursor: pointer; display: grid; gap: 0; }
+  .stat.on { background: var(--accent-soft); border-color: var(--accent); border-top-color: var(--c); }
+  .stat .k { font-size: 12px; font-weight: 600; color: var(--c); }
+  .stat .v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .stat .s { font-size: 11px; color: var(--muted); }
 
-  main { display: grid; grid-template-columns: minmax(300px, 440px) 1fr; gap: 12px;
-    padding: 0 16px 16px; height: calc(100vh - 150px); }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; overflow: auto; }
-  .toolbar { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; background: var(--panel); z-index: 1; }
-  .toolbar select, .toolbar input { flex: 1; min-width: 0; padding: 5px 8px;
-    border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
-
-  .item { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; padding: 10px 12px;
-    border-bottom: 1px solid var(--border); cursor: pointer; align-items: center; }
-  .item:hover { background: var(--hover); }
-  .item.sel { background: var(--sel); }
-  .item .t { font-weight: 600; }
-  .item .m { grid-column: 2 / 4; color: var(--muted); font-size: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .item.unread .t::after { content: " ●"; color: var(--accent); }
-  .vote { display: flex; gap: 2px; }
-  .vote button { border: 1px solid var(--border); background: var(--panel); border-radius: 4px;
-    width: 24px; height: 22px; cursor: pointer; font-size: 11px; padding: 0; }
-  .vote button:hover:not(:disabled) { background: var(--hover); }
-  .vote button:disabled { opacity: .3; cursor: default; }
-
-  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
-    border-radius: 999px; color: var(--c); background: var(--cb); white-space: nowrap; }
-  .badge.ghost { background: transparent; border: 1px dashed var(--c); font-weight: 600; }
-  .st, .cat { font-size: 11px; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; }
-  .cat { background: var(--hover); }
-
-  .detail { padding: 20px; }
-  .detail h2 { margin: 6px 0 4px; font-size: 20px; }
-  .meta { color: var(--muted); font-size: 13px; }
-  .desc { white-space: pre-wrap; background: var(--bg); padding: 12px; border-radius: 6px; margin: 16px 0; }
-  .step { border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-  .step h3 { margin: 0 0 10px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
-  .step h3 .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--hover); font-size: 12px; }
-  .step.done h3 .n { background: var(--ok); color: #fff; }
-  .step.locked { opacity: .5; }
-  .sug { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px;
-    background: var(--sel); border-radius: 6px; margin-bottom: 12px; font-size: 13px; }
-  .conf { color: var(--muted); font-size: 12px; }
-  .seg { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 12px; }
-  .seg button { padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px;
-    background: var(--panel); cursor: pointer; }
-  .seg button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  .seg button:disabled { cursor: not-allowed; }
-  .label { font-size: 12px; color: var(--muted); }
-  .hist { list-style: none; padding: 0; margin: 0; font-size: 13px; }
-  .hist li { padding: 6px 0; border-bottom: 1px dashed var(--border); }
-  .hist time { color: var(--muted); margin-right: 8px; }
-  .empty { padding: 40px; text-align: center; color: var(--muted); }
-
-  dialog { border: 1px solid var(--border); border-radius: 10px; background: var(--panel);
-    color: var(--text); width: min(480px, calc(100vw - 32px)); }
-  dialog.wide { width: min(820px, calc(100vw - 32px)); }
-  dialog::backdrop { background: rgba(0,0,0,.4); }
-  dialog label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--muted); }
-  dialog input, dialog textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--border);
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: 12px; padding: 0 16px 16px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-height: 0; overflow: auto; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; background: var(--surface); z-index: 1; }
+  .toolbar input, .toolbar select { flex: 1 1 110px; min-width: 0; padding: 5px 8px; border: 1px solid var(--line);
     border-radius: 6px; background: var(--bg); }
-  dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-  .kpis div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
-  .kpis b { display: block; font-size: 20px; }
-  .kpis span { font-size: 12px; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; }
-  .ok { color: var(--ok); font-weight: 700; } .bad { color: var(--bad); font-weight: 700; }
-  .tblwrap { max-height: 45vh; overflow: auto; }
 
-  @media (max-width: 760px) {
-    .stats { grid-template-columns: repeat(3, 1fr); }
-    main { grid-template-columns: 1fr; height: auto; }
-    .kpis { grid-template-columns: 1fr; }
+  .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; padding: 10px 12px 10px 14px;
+    border-bottom: 1px solid var(--line); cursor: pointer; position: relative; }
+  .item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .item:hover { background: var(--sunken); }
+  .item.sel { background: var(--accent-soft); }
+  .item .t { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .item .m { grid-column: 1 / -1; display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); }
+  .item.res .t { color: var(--muted); text-decoration: line-through; }
+
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 1px 8px;
+    border-radius: 999px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); white-space: nowrap; }
+  .tag { font-size: 11px; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; white-space: nowrap; }
+  .auto { font-size: 11px; color: var(--muted); }
+  .auto.v { color: var(--ok); }
+
+  .empty { padding: 40px 24px; text-align: center; color: var(--muted); }
+  .empty b { display: block; color: var(--fg); margin-bottom: 4px; }
+
+  #det { display: grid; grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  #dHead { grid-column: 1 / -1; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  #dHead h2 { margin: 4px 0 2px; font-size: 18px; text-wrap: balance; }
+  #dTimeline { padding: 16px 18px; overflow: auto; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  #dSide { grid-row: 2 / 4; grid-column: 2; border-left: 1px solid var(--line); padding: 14px; overflow: auto; display: grid; gap: 14px; align-content: start; }
+  #dComposer { border-top: 1px solid var(--line); padding: 10px 18px 14px; display: grid; gap: 8px; }
+
+  .msg { max-width: 78%; padding: 8px 12px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg .who { font-size: 11px; color: var(--muted); margin-bottom: 2px; white-space: normal; }
+  .msg.cliente { align-self: flex-start; background: var(--sunken); border-top-left-radius: 2px; }
+  .msg.soporte { align-self: flex-end; background: var(--accent-soft); border-top-right-radius: 2px; }
+  .msg.nota { align-self: stretch; max-width: none; background: var(--note); border: 1px dashed var(--note-line); }
+  .ev { align-self: center; font-size: 12px; color: var(--muted); text-align: center; max-width: 90%; }
+  .ev b { color: var(--fg); font-weight: 500; }
+
+  .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tabs button { border: 1px solid transparent; background: none; padding: 3px 10px; border-radius: 999px; cursor: pointer; font-size: 12px; color: var(--muted); }
+  .tabs button.on { border-color: var(--line); background: var(--sunken); color: var(--fg); font-weight: 600; }
+  #msg { width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+  #msg.nota { background: var(--note); }
+  .crow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .card h4 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .lvls { display: grid; gap: 4px; }
+  .lvl { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 8px; text-align: left; padding: 5px 8px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
+  .lvl .id { font: 600 11px var(--mono); color: var(--c); }
+  .lvl.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); font-weight: 600; }
+  .lvl:disabled { cursor: not-allowed; }
+  .cats { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cats button { padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; font-size: 12px; }
+  .cats button.on { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .row2 { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .conf { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .bar { height: 4px; background: var(--sunken); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .estado { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 4px; background: var(--sunken); }
+
+  dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg);
+    width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 18px; }
+  dialog.wide { width: min(860px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgb(0 0 0 / .45); }
+  dialog h3 { margin: 0 0 4px; font-size: 16px; }
+  dialog label { display: block; margin: 10px 0 4px; font-size: 12px; color: var(--muted); }
+  dialog input:not([type=file]), dialog textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+  .kpis div { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; }
+  .kpis b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .kpis span { font-size: 12px; color: var(--muted); }
+  .tblwrap { max-height: 44vh; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+  .okc { color: var(--ok); font-weight: 700; } .badc { color: var(--danger); font-weight: 700; }
+  .nivForm { display: grid; gap: 10px; max-height: 56vh; overflow: auto; padding-right: 4px; }
+  .nivForm fieldset { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 6px; margin: 0; padding: 6px 12px 12px; }
+  .nivForm legend { font: 600 12px var(--mono); color: var(--c); padding: 0 4px; }
+  .nivForm .two { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 13px; max-width: calc(100vw - 32px); z-index: 10; }
+
+  @media (max-width: 980px) {
+    #det { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; }
+    #dSide { grid-row: auto; grid-column: 1; border-left: 0; border-top: 1px solid var(--line); }
+    #dTimeline { max-height: none; }
   }
+  @media (max-width: 760px) {
+    body { height: auto; }
+    .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    main { grid-template-columns: minmax(0, 1fr); }
+    .panel { overflow: visible; }
+    .kpis, .nivForm .two { grid-template-columns: 1fr; }
+    .msg { max-width: 92%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
-</head>
-<body>
+
 <header>
-  <h1>🎫 Task-Ticket <span class="meta">· Soporte</span></h1>
-  <span class="meta">Usuario: <b>operador</b></span>
-  <button class="btn" id="btnLearn">🧠 Aprendizaje</button>
+  <div class="brand">Task-Ticket <span class="modo" id="modo">Conectando…</span></div>
+  <button class="btn" id="btnNiveles">Prioridades</button>
+  <button class="btn" id="btnLearn">Aprendizaje</button>
+  <button class="btn" id="btnImport">Importar CSV</button>
   <button class="btn primary" id="btnNew">+ Nuevo ticket</button>
 </header>
 
 <section class="stats" id="stats"></section>
 
 <main>
-  <section class="panel">
+  <section class="panel" aria-label="Bandeja">
     <div class="toolbar">
-      <input id="q" placeholder="Buscar…">
-      <select id="fCat"></select>
-      <select id="fEstado">
+      <input id="q" placeholder="Buscar asunto, texto o ID">
+      <select id="fCat" aria-label="Categoría"></select>
+      <select id="fEstado" aria-label="Estado">
         <option value="abiertos">Abiertos</option>
+        <option value="sinvalidar">Sin validar</option>
         <option value="nuevo">Nuevos</option>
-        <option value="reconocido">Reconocidos</option>
-        <option value="clasificado">Clasificados</option>
+        <option value="reconocido">En atención</option>
         <option value="resuelto">Resueltos</option>
         <option value="todos">Todos</option>
       </select>
     </div>
     <div id="list"></div>
   </section>
-  <section class="panel" id="detail"></section>
+
+  <section class="panel" aria-label="Detalle">
+    <div id="vacio" class="empty"><b>Selecciona un ticket</b>Verás la conversación, su prioridad y su categoría.</div>
+    <div id="det" hidden>
+      <div id="dHead"></div>
+      <div id="dTimeline"></div>
+      <aside id="dSide"></aside>
+      <div id="dComposer">
+        <div class="tabs" id="tabs">
+          <button data-rol="soporte" class="on">Responder al cliente</button>
+          <button data-rol="nota">Nota interna</button>
+          <button data-rol="cliente">Registrar mensaje del cliente</button>
+        </div>
+        <textarea id="msg" placeholder="Escribe la respuesta…"></textarea>
+        <div class="crow"><span class="muted" style="font-size:12px">Ctrl + Enter para enviar</span>
+          <button class="btn primary" id="btnSend">Enviar respuesta</button></div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<dialog id="dlg">
-  <form method="dialog" id="frm">
-    <h3 style="margin-top:0">Nuevo ticket</h3>
-    <label>Asunto</label><input name="titulo" required>
-    <label>Reportado por</label><input name="reportadoPor" required>
-    <label>Descripción</label><textarea name="descripcion" rows="4" required></textarea>
+<dialog id="dlgNew">
+  <form id="frmNew">
+    <h3>Nuevo ticket</h3>
+    <p class="muted" style="margin:0;font-size:13px">El sistema le asigna prioridad y categoría al crearlo.</p>
+    <label for="nTitulo">Asunto</label><input id="nTitulo" name="titulo" required>
+    <label for="nRep">Reportado por</label><input id="nRep" name="reportadoPor" required>
+    <label for="nDesc">Mensaje del cliente</label><textarea id="nDesc" name="descripcion" rows="4" required></textarea>
     <div class="actions">
-      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
-      <button class="btn primary" value="ok">Crear</button>
+      <button type="button" class="btn" data-close>Cancelar</button>
+      <button class="btn primary">Crear ticket</button>
     </div>
   </form>
 </dialog>
 
-<dialog id="dlgLearn" class="wide">
-  <h3 style="margin-top:0">🧠 Modo de aprendizaje</h3>
-  <p class="meta" style="margin:0">El sistema sugiere categoría y prioridad a partir del texto. Cada vez que guardas una
-    calificación o marcas un ticket como ▲ más / ▼ menos importante, el modelo aprende de esa decisión.</p>
-  <div class="kpis" id="kpis"></div>
-  <div class="tblwrap"><table id="evalTbl"></table></div>
+<dialog id="dlgImport">
+  <h3>Importar tickets desde CSV</h3>
+  <p class="muted" style="margin:0;font-size:13px">Columnas: <span class="mono">id, subject, body, expected_category</span>
+    (la última es opcional y sólo se usa para medir aciertos). Los IDs que ya existen se omiten.</p>
+  <label for="fileCsv">Archivo</label><input type="file" id="fileCsv" accept=".csv,text/csv">
+  <p id="impInfo" class="muted" style="font-size:13px"></p>
   <div class="actions">
-    <button class="btn" id="btnResetModel">Reiniciar aprendizaje</button>
-    <button class="btn" id="btnResetAll">Restablecer tickets y aprendizaje</button>
-    <button class="btn primary" id="btnCloseLearn">Cerrar</button>
+    <button type="button" class="btn" data-close>Cancelar</button>
+    <button class="btn primary" id="btnDoImport" disabled>Importar y clasificar</button>
   </div>
 </dialog>
 
-<script>
-const USER = 'operador';
-const KEY_T = 'task-ticket-v2-tickets';
-const KEY_M = 'task-ticket-v2-aprendizaje';
+<dialog id="dlgNiveles" class="wide">
+  <h3>Prioridades</h3>
+  <p class="muted" style="margin:0 0 12px;font-size:13px">Cinco niveles, de más a menos urgente. Las palabras clave son el punto de partida
+    del sistema; con cada decisión de los usuarios aprende más allá de ellas.</p>
+  <form id="frmNiv" class="nivForm"></form>
+  <div class="actions">
+    <button type="button" class="btn" id="btnNivDef">Restaurar valores iniciales</button>
+    <button type="button" class="btn" data-close>Cancelar</button>
+    <button type="button" class="btn primary" id="btnNivSave">Guardar y reclasificar</button>
+  </div>
+</dialog>
 
+<dialog id="dlgLearn" class="wide">
+  <h3>Aprendizaje</h3>
+  <p class="muted" style="margin:0;font-size:13px">Cada ticket entra clasificado automáticamente. Cuando alguien confirma, cambia la prioridad
+    o la categoría, o usa ▲ / ▼, el sistema aprende y reajusta los tickets que nadie ha validado todavía.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="tblwrap"><table id="evalTbl"></table></div>
+  <div class="actions">
+    <button type="button" class="btn danger" id="btnReset">Reiniciar aprendizaje</button>
+    <button type="button" class="btn primary" data-close>Cerrar</button>
+  </div>
+</dialog>
+
+<div id="toast" hidden></div>
+
+<script>
+// ===================== Configuración =====================
 const CATS = {
   billing: 'Facturación', bug: 'Error / Bug', account_access: 'Acceso a cuenta',
   feature_request: 'Solicitud de mejora', other: 'Otro',
 };
-const PRIO = {
-  P1: { label: 'P1 Crítica', c: '--p1' }, P2: { label: 'P2 Alta', c: '--p2' },
-  P3: { label: 'P3 Media',  c: '--p3' }, P4: { label: 'P4 Baja', c: '--p4' },
-  none: { label: 'Sin calificar', c: '--none' },
-};
-const PRIOS = ['P1', 'P2', 'P3', 'P4'];
-const ESTADOS = { nuevo: 'Nuevo', reconocido: 'Reconocido', clasificado: 'Clasificado', resuelto: 'Resuelto' };
-
-// Tickets de referencia (data/tickets.csv). `referencia` = expected_category, sólo para medir aciertos.
-const CSV = [
-  ['T-1001', 'Charged twice this month', 'Hi, I see two charges of 29.00 EUR on my card for the October subscription, both on the 3rd. Can you refund one of them?', 'billing'],
-  ['T-1002', 'Export to PDF button does nothing', 'When I click "Export to PDF" on a report nothing happens. No download, no error. Tried Chrome and Firefox, same thing. It worked last week.', 'bug'],
-  ['T-1003', "Can't log in", "I've been locked out after too many attempts and the reset link in the email says it has expired. I need access today, please help.", 'account_access'],
-  ['T-1004', 'Dark mode?', 'Any plans to add a dark mode? Staring at the dashboard at night is rough on the eyes.', 'feature_request'],
-  ['T-1005', 'Invoice needs our VAT number', 'Our accountant says the invoices are missing our company VAT number (ESB12345678). Can you add it and resend September\'s invoice?', 'billing'],
-  ['T-1006', 'App crashed and I was charged anyway', 'The app crashed halfway through checkout for the annual upgrade. I got an error screen but my bank shows the 240 EUR charge. My plan still says Monthly.', 'billing'],
-  ['T-1007', '2FA codes not arriving', "I switched phones and now I don't get the SMS codes for two-factor login. I still have my old number. How do I get back into my account?", 'account_access'],
-  ['T-1008', 'Dashboard very slow since update', "Since Tuesday's update the main dashboard takes 30+ seconds to load. Other pages are fine. We have about 4,000 records.", 'bug'],
-  ['T-1009', 'Bulk edit for contacts', 'It would save us hours if we could select multiple contacts and change their owner in one go, like you can with tags.', 'feature_request'],
-  ['T-1010', 'Cancel my subscription', "Please cancel our subscription at the end of the current billing period. We're moving to a different tool. Thanks for everything.", 'billing'],
-  ['T-1011', 'Password reset email never arrives', 'I requested a password reset three times in the last hour and nothing has arrived, not even in spam. Is the email system down?', 'account_access'],
-  ['T-1012', 'Question about your office', "Hi! Do you have an office in Lisbon? We'd love to drop by and say hello next time we're in town.", 'other'],
-  ['T-1013', 'Wrong totals in monthly report', 'The monthly summary says 1,204 orders for September but when I export the raw data I count 1,187. Which one is right?', 'bug'],
-  ['T-1014', 'Factura duplicada', 'Hola, este mes nos han cobrado dos veces la suscripción y en la web solo aparece una factura. ¿Podéis revisarlo y devolvernos el importe duplicado? Gracias.', 'billing'],
-  ['T-1015', 'Export invoices as CSV', 'Could you let us download all our invoices as a single CSV? Our finance team has to copy them by hand every quarter.', 'feature_request'],
-  ['T-1016', "Remove ex-employee's access", "Juan left the company last Friday. Please remove his user from our workspace, he was an admin and I can't do it myself because I'm only an editor.", 'account_access'],
-  ['T-1017', 'Love the new calendar view', 'Just wanted to say the new calendar view is great, the whole team is using it. Keep it up!', 'other'],
-  ['T-1018', 'Logged out every few minutes', 'Since this morning the app logs me out every 5 minutes and I have to sign in again. Colleagues on the same network have the same problem.', 'bug'],
-  ['T-1019', 'Discount for nonprofits?', "We're a small registered charity. Do you offer a nonprofit discount, and if so, how do we apply it to our current plan?", 'billing'],
-  ['T-1020', 'Integration with our calendar, broken or missing?', 'We expected meetings to sync to Outlook automatically, but nothing shows up. Is this supposed to work, or is it only for Google Calendar?', 'other'],
+const NIVELES_DEF = [
+  { id: 'N1', nombre: 'Crítica', descripcion: 'Servicio caído, muchos usuarios o dinero en riesgo. Atender ya.',
+    palabras: 'down everyone all users today urgent urgente immediately outage caido caida blocked bloqueado colleagues network charged twice cobrado duplicado' },
+  { id: 'N2', nombre: 'Alta', descripcion: 'Un usuario bloqueado o una función clave rota.',
+    palabras: 'locked access login password reset expired 2fa codes arriving logged crash crashed checkout refund error admin' },
+  { id: 'N3', nombre: 'Media', descripcion: 'Algo funciona mal pero hay alternativa.',
+    palabras: 'slow lento wrong totals report broken export nothing happens invoice factura vat missing sync' },
+  { id: 'N4', nombre: 'Baja', descripcion: 'Consultas y gestiones sin impacto inmediato.',
+    palabras: 'cancel question discount plan office calendar pregunta consulta' },
+  { id: 'N5', nombre: 'Planificada', descripcion: 'Ideas, mejoras y comentarios para el roadmap.',
+    palabras: 'dark mode feature would love great thanks hello plans suggestion idea bulk csv sugerencia mejora gracias' },
 ];
+const ESTADOS = { nuevo: 'Nuevo', reconocido: 'En atención', resuelto: 'Resuelto' };
+const ROLES = { soporte: 'Responder al cliente', nota: 'Nota interna', cliente: 'Registrar mensaje del cliente' };
 
-// ---------- Clasificador (Naive Bayes) ----------
-const STOP = new Set(('the and for you your our are was were this that with have has had but not can could would its from they them ' +
-  'what when where which will just been into than then there about also only very how get got one any all same some ' +
-  'como para por los las del que una uno con sin mas pero este esta ese esa nos han hay muy sus web solo').split(' '));
-const stem = w => w.length > 4 ? w.replace(/(ing|ed|es|e|s)$/, '') : w;
-const tokens = text => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-  .split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
-
-// Conocimiento inicial (semillas): da un punto de partida antes de que el usuario enseñe nada.
+// <clasificador>
 const SEMILLA_CAT = {
   billing: 'charge charged refund invoice factura cobrado cobro subscription suscripcion payment pago discount descuento plan price precio vat billing eur card tarjeta importe cancel bank',
   bug: 'error bug crash crashed broken nothing happens slow lento wrong incorrect fails falla working load update totals',
@@ -232,18 +291,20 @@ const SEMILLA_CAT = {
   feature_request: 'add feature plans mode option ability allow wish suggestion mejora save hours bulk could let',
   other: 'office hello thanks great love question visit hola gracias calendar',
 };
-const SEMILLA_PRIO = {
-  P1: 'down everyone today urgent urgente immediately locked charged twice crash checkout colleagues outage caido blocked cobrado duplicado',
-  P2: 'error slow wrong broken working access login password reset expired refund arriving logged',
-  P3: 'invoice vat cancel question discount report sync missing export',
-  P4: 'dark mode love great thanks office hello plans feature suggestion idea would',
-};
-const CAT_A_PRIO = { billing: 'P2', bug: 'P2', account_access: 'P2', feature_request: 'P4', other: 'P4' };
-const PESO_USUARIO = 2; // una decisión del usuario pesa el doble que una semilla
+const CAT_A_NIVEL = { billing: 'N3', bug: 'N2', account_access: 'N2', feature_request: 'N5', other: 'N4' };
+const PESO_USUARIO = 2; // una decisión de un usuario pesa el doble que una palabra clave
+
+const STOP = new Set(('the and for you your our are was were this that with have has had but not can could would its from they them ' +
+  'what when where which will just been into than then there about also only very how get got one any all same some ' +
+  'como para por los las del que una uno con sin mas pero este esta ese esa nos han hay muy sus web solo').split(' '));
+const stem = w => w.length > 4 ? w.replace(/(ing|ed|es|e|s)$/, '') : w;
+const tokens = text => String(text).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .split(/[^a-z0-9]+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
 
 function modeloVacio(labels) { return { L: Object.fromEntries(labels.map(l => [l, { docs: 0, words: {}, total: 0 }])), vocab: new Set() }; }
 function entrenar(m, label, toks, w = 1) {
-  const L = m.L[label]; L.docs += w;
+  const L = m.L[label]; if (!L) return;
+  L.docs += w;
   for (const t of toks) { L.words[t] = (L.words[t] || 0) + w; L.total += w; m.vocab.add(t); }
 }
 function predecir(m, toks) {
@@ -258,255 +319,467 @@ function predecir(m, toks) {
   const mx = Math.max(...sc), ex = sc.map(s => Math.exp(s - mx)), z = ex.reduce((a, b) => a + b, 0);
   return labels.map((l, i) => ({ label: l, p: ex[i] / z })).sort((a, b) => b.p - a.p);
 }
-
-let ejemplos = {}; // { ticketId: { texto, categoria, prioridad, fecha } } — lo aprendido del usuario
-try { ejemplos = JSON.parse(localStorage.getItem(KEY_M)) || {}; } catch {}
-const saveModel = () => { try { localStorage.setItem(KEY_M, JSON.stringify(ejemplos)); } catch {} };
-
-function construir(excluirId) {
-  const mc = modeloVacio(Object.keys(CATS)), mp = modeloVacio(PRIOS);
+function construir(ejemplos, niveles, excluirId) {
+  const mc = modeloVacio(Object.keys(CATS)), mn = modeloVacio(niveles.map(n => n.id));
   for (const [c, txt] of Object.entries(SEMILLA_CAT)) entrenar(mc, c, tokens(txt));
-  for (const [p, txt] of Object.entries(SEMILLA_PRIO)) entrenar(mp, p, tokens(txt));
-  for (const [c, p] of Object.entries(CAT_A_PRIO)) entrenar(mp, p, ['__cat_' + c], 2);
+  for (const n of niveles) entrenar(mn, n.id, tokens(n.palabras || ''));
+  for (const [c, n] of Object.entries(CAT_A_NIVEL)) entrenar(mn, n, ['__cat_' + c], 2);
   for (const [id, e] of Object.entries(ejemplos)) {
     if (id === excluirId) continue;
     const tk = tokens(e.texto);
     entrenar(mc, e.categoria, tk, PESO_USUARIO);
-    entrenar(mp, e.prioridad, [...tk, '__cat_' + e.categoria], PESO_USUARIO);
+    entrenar(mn, e.nivel, [...tk, '__cat_' + e.categoria], PESO_USUARIO);
   }
-  return { mc, mp };
+  return { mc, mn };
 }
-let modelos = construir();
-const textoDe = t => t.titulo + ' ' + t.descripcion;
-function sugerir(t, mods = modelos) {
-  const tk = tokens(textoDe(t));
+// Clasifica un ticket. Si `categoria` viene fijada (la eligió un usuario), la prioridad se calcula con ella.
+function clasificar(t, mods, categoria) {
+  const tk = tokens(t.titulo + ' ' + t.descripcion);
   const cat = predecir(mods.mc, tk)[0];
-  const prio = predecir(mods.mp, [...tk, '__cat_' + (t.categoria || cat.label)])[0];
-  return { cat, prio };
+  const nivel = predecir(mods.mn, [...tk, '__cat_' + (categoria || cat.label)])[0];
+  return { cat, nivel };
 }
-function aprender(t) {
-  ejemplos[t.id] = { texto: textoDe(t), categoria: t.categoria, prioridad: t.prioridad, fecha: now() };
-  saveModel(); modelos = construir();
-}
+// </clasificador>
 
-// ---------- Datos ----------
-const now = () => new Date().toISOString();
-const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
-const seed = () => CSV.map(([id, titulo, descripcion, referencia], i) => {
-  const creadoEn = ago(48 - i * 2);
-  return { id, titulo, descripcion, referencia, reportadoPor: 'Cliente', creadoEn, estado: 'nuevo', leido: false,
-    historial: [{ fecha: creadoEn, usuario: 'Cliente', accion: 'creado' }] };
-});
+// ===================== Estado =====================
+const S = {
+  tickets: {}, actividad: [], ejemplos: {}, niveles: NIVELES_DEF,
+  modo: 'cargando', yo: null, puedeEscribir: true, nombres: {},
+};
+let modelos = construir(S.ejemplos, S.niveles);
+const rebuild = () => { modelos = construir(S.ejemplos, S.niveles); };
+let selId = null, filtroNivel = null, rolMsg = 'soporte', composerDe = null;
+const borradores = {};
 
-let tickets, selId = null, filtroPrio = null;
-try { tickets = JSON.parse(localStorage.getItem(KEY_T)); } catch {}
-if (!Array.isArray(tickets)) tickets = seed();
-const save = () => { try { localStorage.setItem(KEY_T, JSON.stringify(tickets, (k, v) => k.startsWith('_') ? undefined : v)); } catch {} };
-
-// ---------- UI ----------
 const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = iso => new Date(iso).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' });
-const pct = p => Math.round(p * 100) + '%';
-const badge = (p, ghost) => { const d = PRIO[p || 'none'];
-  return `<span class="badge ${ghost ? 'ghost' : ''}" style="--c:var(${d.c});--cb:var(${d.c}-bg)" ${ghost ? 'title="Sugerida por el sistema"' : ''}>${ghost ? '~' : ''}${d.label}</span>`; };
-const log = (t, accion, detalle) => t.historial.push({ fecha: now(), usuario: USER, accion, detalle });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => new Date().toISOString();
+const fmt = iso => { try { return new Date(iso).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' }); } catch { return ''; } };
+const pct = p => Math.round((p || 0) * 100) + '%';
+const nivIdx = id => Math.max(0, S.niveles.findIndex(n => n.id === id));
+const niv = id => S.niveles[nivIdx(id)] || NIVELES_DEF[0];
+const cvar = id => `--c:var(--n${nivIdx(id) + 1})`;
+const chipNivel = id => `<span class="chip" style="${cvar(id)}"><span class="mono">${esc(id)}</span>${esc(niv(id).nombre)}</span>`;
+const nombre = id => !id ? 'Sistema' : (S.nombres[id] || (id === S.yo ? 'Tú' : 'Alguien del equipo'));
 
+let toastT;
+function toast(txt) { const el = $('#toast'); el.textContent = txt; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => el.hidden = true, 4000); }
+
+// ===================== Almacenamiento =====================
+// Modo compartido: base de datos del Artifact (todos los que abren la página ven lo mismo, en vivo).
+// Modo local: localStorage de este navegador (se usa al abrir el archivo directamente).
+const KEY = 'task-ticket-v3';
+let db = null, user = null;
+
+function guardarLocal() {
+  try { localStorage.setItem(KEY, JSON.stringify({ tickets: S.tickets, actividad: S.actividad, ejemplos: S.ejemplos, niveles: S.niveles })); } catch {}
+}
+function cargarLocal() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY)) || {};
+    S.tickets = d.tickets || {}; S.actividad = d.actividad || []; S.ejemplos = d.ejemplos || {};
+    S.niveles = validNiveles(d.niveles) ? d.niveles : NIVELES_DEF;
+  } catch {}
+}
+const validNiveles = n => Array.isArray(n) && n.length === 5 && n.every(x => x && typeof x.id === 'string' && typeof x.nombre === 'string');
+
+function errorEscritura(e) {
+  if (e?.code === 'invalid_argument') { S.puedeEscribir = false; render(); toast('No tienes permiso para modificar los tickets. Pide acceso de colaborador al dueño.'); }
+  else if (e?.code === 'quota_exceeded') toast('La base compartida llegó a su límite. Borra tickets resueltos antiguos para seguir.');
+  else toast('No se pudo guardar. Revisa la conexión e inténtalo de nuevo.');
+}
+const colas = {};
+function escribir(path, fn) { // una escritura a la vez por documento, con un reintento si es transitorio
+  const run = async () => {
+    try { await fn(db.doc(path)); }
+    catch (e) {
+      if (e?.code === 'unavailable') {
+        await new Promise(r => setTimeout(r, 400 + Math.random() * 600));
+        try { await fn(db.doc(path)); } catch (e2) { errorEscritura(e2); }
+      } else errorEscritura(e);
+    }
+  };
+  colas[path] = (colas[path] || Promise.resolve()).then(run);
+  return colas[path];
+}
+const local = () => S.modo !== 'db';
+function tocarLocal() { guardarLocal(); render(); }
+
+const ops = {
+  async putTicket(t) { S.tickets[t.id] = t; if (local()) tocarLocal(); else await escribir('tickets/' + t.id, r => r.set(t)); },
+  async patchTicket(id, p) { if (local()) { Object.assign(S.tickets[id], p); tocarLocal(); } else await escribir('tickets/' + id, r => r.update(p)); },
+  async addAct(a) {
+    if (local()) { S.actividad.push({ ...a, _id: Math.random().toString(36).slice(2) }); tocarLocal(); return; }
+    try { await db.collection('actividad').add(a); } catch (e) { errorEscritura(e); }
+  },
+  async putEjemplo(id, e) { if (local()) tocarLocal(); else await escribir('ejemplos/' + id, r => r.set(e)); },
+  async delEjemplo(id) { if (local()) tocarLocal(); else await escribir('ejemplos/' + id, r => r.delete()); },
+  async putNiveles(n) { if (local()) tocarLocal(); else await escribir('config/niveles', r => r.set({ niveles: n })); },
+};
+
+async function iniciar() {
+  const use = window.claude?.use;
+  if (use) { [db, user] = await Promise.all([use('db'), use('user')]); }
+  if (!db) { S.modo = 'local'; S.yo = 'local'; S.nombres.local = 'Operador'; cargarLocal(); rebuild(); render(); addEventListener('storage', e => { if (e.key === KEY) { cargarLocal(); rebuild(); render(); } }); return; }
+
+  S.modo = 'db';
+  S.yo = await user?.id() ?? null;
+  const w = await user?.can('data.write');
+  if (w === false) S.puedeEscribir = false;
+
+  const pend = new Set(['tickets', 'actividad', 'ejemplos', 'config']);
+  const timer = setTimeout(() => { if (pend.size) { $('#modo').textContent = 'No se puede conectar a los datos compartidos todavía'; } }, 10000);
+  const listo = (k, snap) => { if (!snap.metadata.fromCache) { pend.delete(k); if (!pend.size) clearTimeout(timer); } };
+  const fallo = e => { clearTimeout(timer); $('#modo').textContent = 'Se perdió la conexión con los datos compartidos'; console.warn(e); };
+
+  db.collection('tickets').onSnapshot(s => {
+    S.tickets = Object.fromEntries(s.docs.map(d => [d.id, { ...d.data(), id: d.id }])); listo('tickets', s); render();
+  }, fallo);
+  db.collection('actividad').onSnapshot(s => {
+    S.actividad = s.docs.map(d => ({ ...d.data(), _id: d.id })); listo('actividad', s); render();
+  }, fallo);
+  db.collection('ejemplos').onSnapshot(s => {
+    S.ejemplos = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); rebuild(); listo('ejemplos', s); render();
+  }, fallo);
+  db.doc('config/niveles').onSnapshot(s => {
+    const n = s.exists ? s.data().niveles : null;
+    S.niveles = validNiveles(n) ? n : NIVELES_DEF; rebuild(); listo('config', s); render();
+  }, fallo);
+  render();
+}
+
+async function resolverNombres() {
+  if (!user) return;
+  const ids = new Set([S.yo]);
+  for (const a of S.actividad) if (a.autorId) ids.add(a.autorId);
+  for (const t of Object.values(S.tickets)) { if (t.reconocidoPor) ids.add(t.reconocidoPor); if (t.validadoPor) ids.add(t.validadoPor); }
+  ids.delete(null); ids.delete(undefined);
+  if (!ids.size) return;
+  const ps = await user.profiles([...ids]);
+  let cambio = false;
+  for (const [id, p] of Object.entries(ps)) {
+    const n = p.isMe ? (p.name ? p.name + ' (tú)' : 'Tú') : p.name;
+    if (n && S.nombres[id] !== n) { S.nombres[id] = n; cambio = true; }
+  }
+  if (cambio) render(true);
+}
+
+// ===================== Lógica de clasificación =====================
+function autoClasificacion(t) {
+  const r = clasificar(t, modelos);
+  return { categoria: r.cat.label, nivel: r.nivel.label,
+    auto: { categoria: r.cat.label, nivel: r.nivel.label, pc: +r.cat.p.toFixed(3), pn: +r.nivel.p.toFixed(3), en: now() } };
+}
+
+// Tras aprender, los tickets abiertos que nadie validó se vuelven a clasificar solos.
+async function reajustar(excluir) {
+  let n = 0;
+  for (const t of Object.values(S.tickets)) {
+    if (t.validado || t.estado === 'resuelto' || t.id === excluir) continue;
+    const a = autoClasificacion(t);
+    if (a.categoria !== t.categoria || a.nivel !== t.nivel) { await ops.patchTicket(t.id, a); n++; }
+  }
+  if (n) toast(`El sistema reajustó ${n} ticket${n > 1 ? 's' : ''} sin validar con lo que aprendió.`);
+}
+
+async function aprender(t, categoria, nivel) {
+  const e = { texto: t.titulo + ' ' + t.descripcion, categoria, nivel,
+    acierto: !!t.auto && t.auto.categoria === categoria && t.auto.nivel === nivel, autorId: S.yo, fecha: now() };
+  S.ejemplos = { ...S.ejemplos, [t.id]: e }; rebuild();
+  await ops.putEjemplo(t.id, e);
+  await reajustar(t.id);
+}
+
+async function decidir(t, cambios, accion, detalle) {
+  const categoria = cambios.categoria || t.categoria, nivel = cambios.nivel || t.nivel;
+  await ops.patchTicket(t.id, { categoria, nivel, validado: true, validadoPor: S.yo, actualizadoEn: now() });
+  await ops.addAct({ ticketId: t.id, tipo: 'evento', accion, detalle, autorId: S.yo, fecha: now() });
+  await aprender(t, categoria, nivel);
+}
+
+async function crearTicket({ id, titulo, descripcion, reportadoPor, referencia }) {
+  const t = { id, titulo, descripcion, reportadoPor: reportadoPor || 'Cliente', creadoEn: now(), estado: 'nuevo',
+    validado: false, actualizadoEn: now() };
+  if (referencia && CATS[referencia]) t.referencia = referencia;
+  Object.assign(t, autoClasificacion(t));
+  await ops.putTicket(t);
+  return t;
+}
+function siguienteId() {
+  const n = Math.max(1000, ...Object.keys(S.tickets).map(id => +id.replace(/\D/g, '') || 0)) + 1;
+  return 'T-' + n;
+}
+
+// ===================== Render =====================
 $('#fCat').innerHTML = '<option value="">Todas las categorías</option>' +
   Object.entries(CATS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
 
-function ordenados() {
-  const est = $('#fEstado').value, cat = $('#fCat').value, q = $('#q').value.toLowerCase();
-  return tickets
-    .map(t => ({ t, s: sugerir(t) }))
-    .filter(({ t }) => est === 'todos' ? true : est === 'abiertos' ? t.estado !== 'resuelto' : t.estado === est)
-    .filter(({ t, s }) => !cat || (t.categoria || s.cat.label) === cat)
-    .filter(({ t }) => !filtroPrio || (t.prioridad || 'none') === filtroPrio)
-    .filter(({ t }) => !q || (t.titulo + t.descripcion + t.id).toLowerCase().includes(q))
-    // Sin calificar arriba (ordenados por prioridad sugerida), luego P1 → P4, luego más antiguo primero
-    .sort((a, b) => (!!a.t.prioridad - !!b.t.prioridad)
-      || (a.t.prioridad || a.s.prio.label).localeCompare(b.t.prioridad || b.s.prio.label)
-      || a.t.creadoEn.localeCompare(b.t.creadoEn));
+function lista() {
+  const est = $('#fEstado').value, cat = $('#fCat').value, q = $('#q').value.toLowerCase().trim();
+  return Object.values(S.tickets)
+    .filter(t => est === 'todos' ? true : est === 'abiertos' ? t.estado !== 'resuelto'
+      : est === 'sinvalidar' ? !t.validado && t.estado !== 'resuelto' : t.estado === est)
+    .filter(t => !cat || t.categoria === cat)
+    .filter(t => !filtroNivel || t.nivel === filtroNivel)
+    .filter(t => !q || (t.id + ' ' + t.titulo + ' ' + t.descripcion).toLowerCase().includes(q))
+    .sort((a, b) => nivIdx(a.nivel) - nivIdx(b.nivel) || String(a.creadoEn).localeCompare(String(b.creadoEn)));
+}
+
+function renderModo() {
+  $('#modo').innerHTML = S.modo === 'db' ? `<b>●</b> Compartido en vivo${S.puedeEscribir ? '' : ' · sólo lectura'}`
+    : S.modo === 'local' ? 'Modo local · sólo este navegador' : 'Conectando…';
+  for (const id of ['btnNew', 'btnImport', 'btnNivSave', 'btnReset']) $('#' + id).disabled = !S.puedeEscribir;
 }
 
 function renderStats() {
-  const abiertos = tickets.filter(t => t.estado !== 'resuelto');
-  $('#stats').innerHTML = ['none', ...PRIOS].map(p => {
-    const n = abiertos.filter(t => (t.prioridad || 'none') === p).length;
-    return `<div class="stat ${filtroPrio === p ? 'on' : ''}" data-p="${p}" style="--c:var(${PRIO[p].c})">
-      <b>${n}</b><span>${PRIO[p].label}</span></div>`;
+  const ab = Object.values(S.tickets).filter(t => t.estado !== 'resuelto');
+  $('#stats').innerHTML = S.niveles.map(n => {
+    const de = ab.filter(t => t.nivel === n.id), sv = de.filter(t => !t.validado).length;
+    return `<button class="stat ${filtroNivel === n.id ? 'on' : ''}" data-n="${esc(n.id)}" style="${cvar(n.id)}" title="${esc(n.descripcion)}">
+      <span class="k">${esc(n.id)} · ${esc(n.nombre)}</span><span class="v">${de.length}</span>
+      <span class="s">${sv ? sv + ' sin validar' : 'todo validado'}</span></button>`;
   }).join('');
 }
 
-const votos = t => t.prioridad && t.estado !== 'resuelto' ? `<div class="vote">
-  <button data-vote="1" data-id="${t.id}" title="Más importante" ${t.prioridad === 'P1' ? 'disabled' : ''}>▲</button>
-  <button data-vote="-1" data-id="${t.id}" title="Menos importante" ${t.prioridad === 'P4' ? 'disabled' : ''}>▼</button></div>` : '<span></span>';
-
 function renderList() {
-  const rows = ordenados();
-  $('#list').innerHTML = rows.length ? rows.map(({ t, s }) => `
-    <div class="item ${t.id === selId ? 'sel' : ''} ${t.leido ? '' : 'unread'}" data-id="${t.id}">
-      ${t.prioridad ? badge(t.prioridad) : badge(s.prio.label, true)}<span class="t">${esc(t.titulo)}</span>${votos(t)}
-      <div class="m"><span>${t.id}</span>
-        <span class="cat">${t.categoria ? CATS[t.categoria] : '~' + CATS[s.cat.label]}</span>
-        <span class="st">${ESTADOS[t.estado]}</span><span>${fmt(t.creadoEn)}</span></div>
-    </div>`).join('') : '<div class="empty">No hay tickets con estos filtros</div>';
+  const rows = lista(), nmsg = {};
+  for (const a of S.actividad) if (a.tipo === 'mensaje') nmsg[a.ticketId] = (nmsg[a.ticketId] || 0) + 1;
+  $('#list').innerHTML = rows.length ? rows.map(t => `
+    <div class="item ${t.id === selId ? 'sel' : ''} ${t.estado === 'resuelto' ? 'res' : ''}" data-id="${esc(t.id)}" style="${cvar(t.nivel)}" tabindex="0">
+      <span class="t">${esc(t.titulo)}</span>${chipNivel(t.nivel)}
+      <div class="m"><span class="mono">${esc(t.id)}</span><span class="tag">${esc(CATS[t.categoria] || t.categoria)}</span>
+        <span>${ESTADOS[t.estado] || ''}</span>
+        ${t.validado ? '<span class="auto v">✓ validado</span>' : `<span class="auto">auto · ${pct(t.auto?.pn)}</span>`}
+        ${nmsg[t.id] ? `<span>💬 ${nmsg[t.id]}</span>` : ''}</div>
+    </div>`).join('')
+    : Object.keys(S.tickets).length ? '<div class="empty">No hay tickets con estos filtros.</div>'
+    : `<div class="empty"><b>Todavía no hay tickets</b>${S.modo === 'cargando' ? 'Cargando…' : 'Crea uno o importa un CSV: el sistema los clasifica al entrar.'}</div>`;
 }
 
-function renderDetail() {
-  const t = tickets.find(x => x.id === selId);
-  if (!t) { $('#detail').innerHTML = '<div class="empty">Selecciona un ticket para leerlo</div>'; return; }
-  const rec = t.estado !== 'nuevo', res = t.estado === 'resuelto', off = !rec || res;
-  const s = sugerir(t);
-  t._cat ??= t.categoria || s.cat.label;
-  t._prio ??= t.prioridad || sugerir({ ...t, categoria: t._cat }).prio.label;
-  const seg = (campo, actual, opts) => `<div class="seg">${Object.entries(opts).map(([k, v]) =>
-    `<button data-set="${campo}" data-v="${k}" class="${actual === k ? 'on' : ''}" ${off ? 'disabled' : ''}>${v}</button>`).join('')}</div>`;
-  const cambios = t.categoria !== t._cat || t.prioridad !== t._prio;
-
-  $('#detail').innerHTML = `<div class="detail">
-    <div>${t.prioridad ? badge(t.prioridad) : badge(s.prio.label, true)} <span class="st">${ESTADOS[t.estado]}</span>
-      ${t.categoria ? `<span class="cat">${CATS[t.categoria]}</span>` : ''}</div>
-    <h2>${esc(t.titulo)}</h2>
-    <div class="meta">${t.id} · reportado por ${esc(t.reportadoPor)} · ${fmt(t.creadoEn)}</div>
-    <div class="desc">${esc(t.descripcion)}</div>
-
-    <div class="step ${rec ? 'done' : ''}">
-      <h3><span class="n">${rec ? '✓' : 1}</span>Reconocer</h3>
-      ${rec ? `<div class="meta">Reconocido por <b>${esc(t.reconocidoPor)}</b> el ${fmt(t.reconocidoEn)}</div>`
-            : `<button class="btn primary" data-act="reconocer">Leí el ticket y lo reconozco</button>`}
-    </div>
-
-    <div class="step ${t.prioridad ? 'done' : ''} ${rec ? '' : 'locked'}">
-      <h3><span class="n">${t.prioridad ? '✓' : 2}</span>Clasificar</h3>
-      <div class="sug">🧠 Sugerencia:
-        <span class="cat">${CATS[s.cat.label]}</span><span class="conf">${pct(s.cat.p)}</span>
-        ${badge(s.prio.label)}<span class="conf">${pct(s.prio.p)}</span>
-        <button class="btn sm" data-act="usarSug" ${off ? 'disabled' : ''}>Usar sugerencia</button>
-      </div>
-      <div class="label">Categoría</div>${seg('_cat', t._cat, CATS)}
-      <div class="label">Prioridad</div>${seg('_prio', t._prio, Object.fromEntries(PRIOS.map(p => [p, PRIO[p].label])))}
-      <button class="btn primary" data-act="clasificar" ${off || (t.prioridad && !cambios) ? 'disabled' : ''}>
-        ${t.prioridad ? 'Guardar cambios' : 'Guardar clasificación'}</button>
-      ${t.prioridad && !res ? `<span style="margin-left:12px">
-        <button class="btn" data-vote="1" data-id="${t.id}" ${t.prioridad === 'P1' ? 'disabled' : ''}>▲ Más importante</button>
-        <button class="btn" data-vote="-1" data-id="${t.id}" ${t.prioridad === 'P4' ? 'disabled' : ''}>▼ Menos importante</button></span>` : ''}
-    </div>
-
-    <div class="step ${res ? 'done' : ''} ${t.prioridad ? '' : 'locked'}">
-      <h3><span class="n">${res ? '✓' : 3}</span>Resolver</h3>
-      ${res ? '<div class="meta">Ticket resuelto</div>'
-            : `<button class="btn" data-act="resolver" ${t.prioridad ? '' : 'disabled'}>Marcar como resuelto</button>`}
-    </div>
-
-    <h3 style="font-size:14px;margin-top:20px">Historial</h3>
-    <ul class="hist">${t.historial.slice().reverse().map(e =>
-      `<li><time>${fmt(e.fecha)}</time><b>${esc(e.usuario)}</b> — ${e.accion}${e.detalle ? ` (${esc(e.detalle)})` : ''}</li>`).join('')}</ul>
-  </div>`;
-}
-
-function renderLearn() {
-  // Precisión "leave-one-out": cada ticket se predice con un modelo que NO aprendió de ese mismo ticket.
-  const conRef = tickets.filter(t => t.referencia);
-  const filas = conRef.map(t => ({ t, pred: sugerir({ ...t, categoria: undefined }, construir(t.id)).cat }));
-  const aciertos = filas.filter(f => f.pred.label === f.t.referencia).length;
-  const n = Object.keys(ejemplos).length;
-  $('#kpis').innerHTML = `
-    <div><b>${n}</b><span>decisiones aprendidas del usuario</span></div>
-    <div><b>${aciertos}/${conRef.length}</b><span>categorías acertadas vs. referencia CSV</span></div>
-    <div><b>${conRef.length ? pct(aciertos / conRef.length) : '—'}</b><span>precisión de categoría</span></div>`;
-  $('#evalTbl').innerHTML = `<tr><th>ID</th><th>Asunto</th><th>Referencia</th><th>Predicción</th><th></th><th>Usuario</th><th>Prioridad</th></tr>` +
-    filas.map(({ t, pred }) => `<tr><td>${t.id}</td><td>${esc(t.titulo)}</td><td>${CATS[t.referencia]}</td>
-      <td>${CATS[pred.label]} <span class="conf">${pct(pred.p)}</span></td>
-      <td class="${pred.label === t.referencia ? 'ok' : 'bad'}">${pred.label === t.referencia ? '✓' : '✗'}</td>
-      <td>${t.categoria ? CATS[t.categoria] : '—'}</td><td>${t.prioridad ? badge(t.prioridad) : '—'}</td></tr>`).join('');
-}
-
-const render = () => { renderStats(); renderList(); renderDetail(); };
-
-function votar(id, delta) {
-  const t = tickets.find(x => x.id === id);
-  const i = PRIOS.indexOf(t.prioridad) - delta;
-  if (i < 0 || i > 3) return;
-  const previa = t.prioridad; t.prioridad = t._prio = PRIOS[i];
-  log(t, delta > 0 ? 'más importante' : 'menos importante', `${previa} → ${t.prioridad}`);
-  aprender(t); save(); render();
-}
-
-document.addEventListener('click', e => {
-  const v = e.target.closest('[data-vote]');
-  if (v) { e.stopPropagation(); votar(v.dataset.id, +v.dataset.vote); }
-}, true);
-
-$('#list').addEventListener('click', e => {
-  const el = e.target.closest('.item'); if (!el) return;
-  selId = el.dataset.id;
-  const t = tickets.find(x => x.id === selId);
-  if (!t.leido) { t.leido = true; save(); }
-  render();
-});
-
-$('#stats').addEventListener('click', e => {
-  const el = e.target.closest('.stat'); if (!el) return;
-  filtroPrio = filtroPrio === el.dataset.p ? null : el.dataset.p;
-  render();
-});
-
-$('#detail').addEventListener('click', e => {
-  const t = tickets.find(x => x.id === selId); if (!t) return;
-  const set = e.target.closest('[data-set]');
-  if (set) {
-    t[set.dataset.set] = set.dataset.v;
-    // Al cambiar la categoría, si la prioridad no fue tocada a mano, se recalcula la sugerida
-    if (set.dataset.set === '_cat' && !t.prioridad) t._prio = sugerir({ ...t, categoria: t._cat }).prio.label;
-    renderDetail(); return;
+function timeline(t) {
+  const items = [
+    { fecha: t.creadoEn, html: `<div class="msg cliente"><div class="who">${esc(t.reportadoPor)} · ${fmt(t.creadoEn)}</div><b>${esc(t.titulo)}</b>\n${esc(t.descripcion)}</div>` },
+  ];
+  if (t.auto) items.push({ fecha: t.creadoEn + '~', html: `<div class="ev">Sistema clasificó automáticamente: <b>${esc(CATS[t.auto.categoria])}</b> · <b>${esc(t.auto.nivel)} ${esc(niv(t.auto.nivel).nombre)}</b> (${pct(t.auto.pn)})</div>` });
+  for (const a of S.actividad) {
+    if (a.ticketId !== t.id) continue;
+    const quien = a.rol === 'cliente' ? esc(t.reportadoPor) : esc(nombre(a.autorId));
+    items.push({ fecha: a.fecha, html: a.tipo === 'mensaje'
+      ? `<div class="msg ${esc(a.rol)}"><div class="who">${a.rol === 'nota' ? 'Nota interna · ' : ''}${quien}${a.rol === 'cliente' ? ` (registrado por ${esc(nombre(a.autorId))})` : ''} · ${fmt(a.fecha)}</div>${esc(a.texto)}</div>`
+      : `<div class="ev"><b>${esc(nombre(a.autorId))}</b> ${esc(a.accion)}${a.detalle ? ': ' + esc(a.detalle) : ''} · ${fmt(a.fecha)}</div>` });
   }
-  const act = e.target.closest('[data-act]')?.dataset.act;
-  if (act === 'usarSug') {
-    const s = sugerir({ ...t, categoria: undefined });
-    t._cat = s.cat.label; t._prio = s.prio.label; renderDetail(); return;
-  } else if (act === 'reconocer') {
-    Object.assign(t, { estado: 'reconocido', reconocidoPor: USER, reconocidoEn: now() });
-    log(t, 'reconocido');
-  } else if (act === 'clasificar') {
-    const s = sugerir({ ...t, categoria: undefined });
-    const previa = t.prioridad ? `${CATS[t.categoria]}, ${t.prioridad} → ` : '';
-    const acepto = s.cat.label === t._cat && s.prio.label === t._prio;
-    Object.assign(t, { categoria: t._cat, prioridad: t._prio, estado: 'clasificado' });
-    log(t, previa ? 'reclasificado' : 'clasificado',
-      `${previa}${CATS[t.categoria]}, ${t.prioridad}${acepto ? ' · sugerencia aceptada' : ' · corrigió la sugerencia'}`);
-    aprender(t);
-  } else if (act === 'resolver') {
-    t.estado = 'resuelto'; log(t, 'resuelto');
-  } else return;
-  save(); render();
-});
+  return items.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha))).map(i => i.html).join('');
+}
 
+function renderDetail(soloNombres) {
+  const t = S.tickets[selId];
+  $('#vacio').hidden = !!t; $('#det').hidden = !t;
+  if (!t) return;
+  const res = t.estado === 'resuelto', off = res || !S.puedeEscribir ? 'disabled' : '';
+  $('#dHead').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      ${chipNivel(t.nivel)}<span class="estado">${ESTADOS[t.estado]}</span><span class="tag">${esc(CATS[t.categoria])}</span></div>
+    <h2>${esc(t.titulo)}</h2>
+    <div class="muted" style="font-size:13px"><span class="mono">${esc(t.id)}</span> · ${esc(t.reportadoPor)} · ${fmt(t.creadoEn)}
+      ${t.reconocidoPor ? ` · en atención por ${esc(nombre(t.reconocidoPor))}` : ''}</div>`;
+
+  const tl = $('#dTimeline'), abajo = tl.scrollHeight - tl.scrollTop - tl.clientHeight < 40;
+  tl.innerHTML = timeline(t);
+  if (composerDe !== t.id || abajo) tl.scrollTop = tl.scrollHeight;
+
+  const i = nivIdx(t.nivel);
+  $('#dSide').innerHTML = `
+    <div class="card"><h4>Prioridad</h4>
+      <div class="lvls">${S.niveles.map(n => `<button class="lvl ${n.id === t.nivel ? 'on' : ''}" data-nivel="${esc(n.id)}" style="${cvar(n.id)}" title="${esc(n.descripcion)}" ${off}>
+        <span class="id">${esc(n.id)}</span><span>${esc(n.nombre)}</span></button>`).join('')}</div>
+      <div class="row2">
+        <button class="btn sm" data-vote="-1" ${i === 0 || off ? 'disabled' : ''}>▲ Más importante</button>
+        <button class="btn sm" data-vote="1" ${i === 4 || off ? 'disabled' : ''}>▼ Menos importante</button>
+      </div></div>
+    <div class="card"><h4>Categoría</h4>
+      <div class="cats">${Object.entries(CATS).map(([k, v]) => `<button data-cat="${k}" class="${k === t.categoria ? 'on' : ''}" ${off}>${v}</button>`).join('')}</div></div>
+    <div class="card"><h4>Origen</h4>
+      ${t.validado ? `<div style="font-size:13px"><span class="auto v">✓ Validado</span> por ${esc(nombre(t.validadoPor))}</div>`
+        : `<div style="font-size:13px">Asignado automáticamente</div>
+           <div class="conf">Confianza en la prioridad ${pct(t.auto?.pn)}</div><div class="bar"><i style="width:${pct(t.auto?.pn)}"></i></div>
+           <div class="conf">Confianza en la categoría ${pct(t.auto?.pc)}</div><div class="bar"><i style="width:${pct(t.auto?.pc)}"></i></div>
+           <div class="row2"><button class="btn primary sm" data-act="validar" ${off}>Confirmar clasificación</button></div>`}
+    </div>
+    <div class="card"><h4>Estado</h4><div class="row2" style="margin-top:0">
+      ${t.estado === 'nuevo' ? `<button class="btn sm" data-act="reconocer" ${off}>Tomar ticket</button>` : ''}
+      ${!res ? `<button class="btn sm" data-act="resolver" ${S.puedeEscribir ? '' : 'disabled'}>Marcar resuelto</button>`
+             : `<button class="btn sm" data-act="reabrir" ${S.puedeEscribir ? '' : 'disabled'}>Reabrir</button>`}
+    </div></div>`;
+
+  if (composerDe !== t.id && !soloNombres) { $('#msg').value = borradores[t.id] || ''; composerDe = t.id; }
+  $('#msg').disabled = $('#btnSend').disabled = !S.puedeEscribir;
+}
+
+function render(soloNombres) {
+  renderModo(); renderStats(); renderList(); renderDetail(soloNombres);
+  if (!soloNombres) resolverNombres();
+}
+
+// ===================== Eventos =====================
+function seleccionar(id) { selId = id; render(); }
+$('#list').addEventListener('click', e => { const el = e.target.closest('.item'); if (el) seleccionar(el.dataset.id); });
+$('#list').addEventListener('keydown', e => { const el = e.target.closest('.item'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); seleccionar(el.dataset.id); } });
+$('#stats').addEventListener('click', e => { const el = e.target.closest('.stat'); if (!el) return; filtroNivel = filtroNivel === el.dataset.n ? null : el.dataset.n; render(); });
 $('#q').addEventListener('input', renderList);
 $('#fEstado').addEventListener('change', renderList);
 $('#fCat').addEventListener('change', renderList);
-$('#btnNew').addEventListener('click', () => { $('#frm').reset(); $('#dlg').showModal(); });
-$('#dlg').addEventListener('close', () => {
-  if ($('#dlg').returnValue !== 'ok') return;
-  const f = Object.fromEntries(new FormData($('#frm')));
-  const n = Math.max(0, ...tickets.map(t => +t.id.split('-')[1] || 0)) + 1;
-  const t = { id: 'T-' + n, ...f, creadoEn: now(), estado: 'nuevo', leido: false,
-    historial: [{ fecha: now(), usuario: f.reportadoPor, accion: 'creado' }] };
-  tickets.push(t); selId = t.id; save(); render();
+
+$('#dSide').addEventListener('click', async e => {
+  const t = S.tickets[selId]; if (!t) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.nivel && b.dataset.nivel !== t.nivel) {
+    await decidir(t, { nivel: b.dataset.nivel }, 'cambió la prioridad', `${t.nivel} → ${b.dataset.nivel} ${niv(b.dataset.nivel).nombre}`);
+  } else if (b.dataset.vote) {
+    const n = S.niveles[nivIdx(t.nivel) + +b.dataset.vote]; if (!n) return;
+    await decidir(t, { nivel: n.id }, b.dataset.vote < 0 ? 'lo marcó como más importante' : 'lo marcó como menos importante', `${t.nivel} → ${n.id} ${n.nombre}`);
+  } else if (b.dataset.cat && b.dataset.cat !== t.categoria) {
+    const cambios = { categoria: b.dataset.cat };
+    // Si nadie había validado la prioridad, se recalcula con la nueva categoría
+    if (!t.validado) cambios.nivel = clasificar(t, modelos, b.dataset.cat).nivel.label;
+    await decidir(t, cambios, 'cambió la categoría', `${CATS[t.categoria]} → ${CATS[b.dataset.cat]}`);
+  } else if (b.dataset.act === 'validar') {
+    await decidir(t, {}, 'confirmó la clasificación', `${CATS[t.categoria]} · ${t.nivel} ${niv(t.nivel).nombre}`);
+  } else if (b.dataset.act === 'reconocer') {
+    await ops.patchTicket(t.id, { estado: 'reconocido', reconocidoPor: S.yo, reconocidoEn: now(), actualizadoEn: now() });
+    await ops.addAct({ ticketId: t.id, tipo: 'evento', accion: 'tomó el ticket', autorId: S.yo, fecha: now() });
+  } else if (b.dataset.act === 'resolver' || b.dataset.act === 'reabrir') {
+    const r = b.dataset.act === 'resolver';
+    await ops.patchTicket(t.id, { estado: r ? 'resuelto' : 'reconocido', actualizadoEn: now() });
+    await ops.addAct({ ticketId: t.id, tipo: 'evento', accion: r ? 'marcó el ticket como resuelto' : 'reabrió el ticket', autorId: S.yo, fecha: now() });
+  }
 });
 
-$('#btnLearn').addEventListener('click', () => { renderLearn(); $('#dlgLearn').showModal(); });
-$('#btnCloseLearn').addEventListener('click', () => $('#dlgLearn').close());
-$('#btnResetModel').addEventListener('click', () => {
-  if (!confirm('¿Borrar todo lo aprendido? Las clasificaciones de los tickets se mantienen.')) return;
-  ejemplos = {}; saveModel(); modelos = construir(); renderLearn(); render();
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  rolMsg = b.dataset.rol;
+  for (const x of $('#tabs').children) x.classList.toggle('on', x === b);
+  $('#msg').classList.toggle('nota', rolMsg === 'nota');
+  $('#msg').placeholder = { soporte: 'Escribe la respuesta…', nota: 'Nota visible sólo para el equipo…', cliente: 'Pega lo que respondió el cliente…' }[rolMsg];
+  $('#btnSend').textContent = { soporte: 'Enviar respuesta', nota: 'Guardar nota', cliente: 'Registrar mensaje' }[rolMsg];
 });
-$('#btnResetAll').addEventListener('click', () => {
-  if (!confirm('¿Volver a los 20 tickets originales y borrar lo aprendido?')) return;
-  ejemplos = {}; saveModel(); modelos = construir(); tickets = seed(); selId = null; save(); renderLearn(); render();
+$('#msg').addEventListener('input', () => { if (selId) borradores[selId] = $('#msg').value; });
+$('#msg').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); enviar(); } });
+$('#btnSend').addEventListener('click', enviar);
+async function enviar() {
+  const t = S.tickets[selId], texto = $('#msg').value.trim();
+  if (!t || !texto || !S.puedeEscribir) return;
+  $('#msg').value = ''; borradores[t.id] = '';
+  await ops.addAct({ ticketId: t.id, tipo: 'mensaje', rol: rolMsg, texto, autorId: S.yo, fecha: now() });
+  if (rolMsg === 'soporte' && t.estado === 'nuevo')       // responder implica tomar el ticket
+    await ops.patchTicket(t.id, { estado: 'reconocido', reconocidoPor: S.yo, reconocidoEn: now(), actualizadoEn: now() });
+  else if (rolMsg === 'cliente' && t.estado === 'resuelto') // si el cliente vuelve a escribir, se reabre
+    await ops.patchTicket(t.id, { estado: 'reconocido', actualizadoEn: now() });
+  $('#dTimeline').scrollTop = $('#dTimeline').scrollHeight;
+}
+
+// Diálogos
+document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close(); });
+
+$('#btnNew').addEventListener('click', () => { $('#frmNew').reset(); $('#dlgNew').showModal(); });
+$('#frmNew').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData($('#frmNew')));
+  $('#dlgNew').close();
+  const t = await crearTicket({ id: siguienteId(), ...f });
+  selId = t.id; render();
+  toast(`Creado ${t.id}: ${CATS[t.categoria]} · ${t.nivel} ${niv(t.nivel).nombre}`);
+});
+
+function parseCSV(txt) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+let aImportar = [];
+$('#btnImport').addEventListener('click', () => { $('#fileCsv').value = ''; $('#impInfo').textContent = ''; $('#btnDoImport').disabled = true; aImportar = []; $('#dlgImport').showModal(); });
+$('#fileCsv').addEventListener('change', async () => {
+  const file = $('#fileCsv').files[0]; if (!file) return;
+  const [head, ...rows] = parseCSV((await file.text()).replace(/^﻿/, ''));
+  const h = (head || []).map(x => x.trim().toLowerCase());
+  const col = (...ns) => h.findIndex(x => ns.includes(x));
+  const ci = col('id'), cs = col('subject', 'asunto', 'titulo'), cb = col('body', 'descripcion', 'mensaje'), ce = col('expected_category', 'categoria'), cr = col('reportado', 'reportadopor', 'from');
+  if (cs < 0 || cb < 0) { $('#impInfo').textContent = 'No encontré las columnas "subject" y "body" en la primera fila.'; return; }
+  aImportar = rows.map(r => ({ id: ci >= 0 ? r[ci].trim() : '', titulo: r[cs].trim(), descripcion: r[cb].trim(),
+    referencia: ce >= 0 ? r[ce]?.trim() : undefined, reportadoPor: cr >= 0 ? r[cr]?.trim() : undefined }))
+    .filter(t => t.titulo && !(t.id && S.tickets[t.id]));
+  $('#impInfo').textContent = aImportar.length ? `${aImportar.length} tickets nuevos listos para importar.` : 'No hay tickets nuevos en este archivo.';
+  $('#btnDoImport').disabled = !aImportar.length;
+});
+$('#btnDoImport').addEventListener('click', async () => {
+  $('#btnDoImport').disabled = true;
+  let n = 0;
+  for (const t of aImportar) {
+    if (!/^[A-Za-z0-9_.~:@+-]{1,60}$/.test(t.id) || S.tickets[t.id]) t.id = siguienteId();
+    await crearTicket(t); n++;
+    $('#impInfo').textContent = `Importando y clasificando… ${n}/${aImportar.length}`;
+  }
+  $('#dlgImport').close(); render();
+  toast(`${n} tickets importados y clasificados.`);
+});
+
+// Prioridades editables
+function formNiveles(niveles) {
+  $('#frmNiv').innerHTML = niveles.map((n, i) => `<fieldset style="--c:var(--n${i + 1})"><legend>${esc(n.id)}</legend>
+    <div class="two"><div><label for="nn${i}">Nombre</label><input id="nn${i}" value="${esc(n.nombre)}" maxlength="30" required></div>
+      <div><label for="nd${i}">Cuándo usarla</label><input id="nd${i}" value="${esc(n.descripcion)}" maxlength="160"></div></div>
+    <label for="np${i}">Palabras clave (separadas por espacios)</label><textarea id="np${i}" rows="2">${esc(n.palabras)}</textarea></fieldset>`).join('');
+}
+$('#btnNiveles').addEventListener('click', () => { formNiveles(S.niveles); $('#dlgNiveles').showModal(); });
+$('#btnNivDef').addEventListener('click', () => formNiveles(NIVELES_DEF));
+$('#btnNivSave').addEventListener('click', async () => {
+  const n = S.niveles.map((x, i) => ({ id: x.id, nombre: $('#nn' + i).value.trim() || x.nombre,
+    descripcion: $('#nd' + i).value.trim(), palabras: $('#np' + i).value.trim().replace(/\s+/g, ' ') }));
+  $('#dlgNiveles').close();
+  S.niveles = n; rebuild();
+  await ops.putNiveles(n);
+  await reajustar();
+  render();
+});
+
+// Aprendizaje
+function renderLearn() {
+  const ej = Object.values(S.ejemplos);
+  const ok = ej.filter(e => e.acierto).length;
+  // Precisión de categoría frente al CSV: cada ticket se evalúa con un modelo que NO aprendió de ese mismo ticket.
+  const conRef = Object.values(S.tickets).filter(t => t.referencia).sort((a, b) => a.id.localeCompare(b.id));
+  const filas = conRef.map(t => ({ t, p: clasificar(t, construir(S.ejemplos, S.niveles, t.id)) }));
+  const ac = filas.filter(f => f.p.cat.label === f.t.referencia).length;
+  $('#kpis').innerHTML = `
+    <div><b>${ej.length}</b><span>decisiones aprendidas del equipo</span></div>
+    <div><b>${ej.length ? pct(ok / ej.length) : '—'}</b><span>clasificaciones automáticas que el equipo dejó igual (${ok} de ${ej.length})</span></div>
+    <div><b>${conRef.length ? `${ac}/${conRef.length}` : '—'}</b><span>categorías acertadas frente a la referencia del CSV</span></div>`;
+  $('#evalTbl').innerHTML = conRef.length ? `<tr><th>ID</th><th>Asunto</th><th>Referencia</th><th>El sistema diría</th><th></th><th>Prioridad actual</th></tr>` +
+    filas.map(({ t, p }) => `<tr><td class="mono">${esc(t.id)}</td><td>${esc(t.titulo)}</td><td>${esc(CATS[t.referencia])}</td>
+      <td>${esc(CATS[p.cat.label])} <span class="muted">${pct(p.cat.p)}</span></td>
+      <td class="${p.cat.label === t.referencia ? 'okc">✓' : 'badc">✗'}</td>
+      <td>${chipNivel(t.nivel)} ${t.validado ? '<span class="auto v">✓</span>' : '<span class="auto">auto</span>'}</td></tr>`).join('')
+    : '<tr><td class="muted">Importa un CSV con la columna expected_category para medir aciertos.</td></tr>';
+  $('#btnReset').textContent = 'Reiniciar aprendizaje'; delete $('#btnReset').dataset.armado;
+}
+$('#btnLearn').addEventListener('click', () => { renderLearn(); $('#dlgLearn').showModal(); });
+$('#btnReset').addEventListener('click', async () => {
+  const b = $('#btnReset');
+  if (!b.dataset.armado) { b.dataset.armado = '1'; b.textContent = '¿Borrar todo lo aprendido? Pulsa otra vez'; return; }
+  b.disabled = true;
+  const ids = Object.keys(S.ejemplos);
+  S.ejemplos = {}; rebuild();
+  for (const id of ids) await ops.delEjemplo(id);
+  b.disabled = false; renderLearn(); render();
+  toast('Aprendizaje reiniciado. Las clasificaciones validadas de los tickets se mantienen.');
 });
 
 render();
+iniciar();
 </script>
-</body>
-</html>
