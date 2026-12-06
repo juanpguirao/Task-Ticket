@@ -1,0 +1,21 @@
+id,subject,body,expected_category
+T-1001,Charged twice this month,"Hi, I see two charges of 29.00 EUR on my card for the October subscription, both on the 3rd. Can you refund one of them?",billing
+T-1002,Export to PDF button does nothing,"When I click ""Export to PDF"" on a report nothing happens. No download, no error. Tried Chrome and Firefox, same thing. It worked last week.",bug
+T-1003,Can't log in,"I've been locked out after too many attempts and the reset link in the email says it has expired. I need access today, please help.",account_access
+T-1004,Dark mode?,Any plans to add a dark mode? Staring at the dashboard at night is rough on the eyes.,feature_request
+T-1005,Invoice needs our VAT number,Our accountant says the invoices are missing our company VAT number (ESB12345678). Can you add it and resend September's invoice?,billing
+T-1006,App crashed and I was charged anyway,The app crashed halfway through checkout for the annual upgrade. I got an error screen but my bank shows the 240 EUR charge. My plan still says Monthly.,billing
+T-1007,2FA codes not arriving,I switched phones and now I don't get the SMS codes for two-factor login. I still have my old number. How do I get back into my account?,account_access
+T-1008,Dashboard very slow since update,"Since Tuesday's update the main dashboard takes 30+ seconds to load. Other pages are fine. We have about 4,000 records.",bug
+T-1009,Bulk edit for contacts,"It would save us hours if we could select multiple contacts and change their owner in one go, like you can with tags.",feature_request
+T-1010,Cancel my subscription,Please cancel our subscription at the end of the current billing period. We're moving to a different tool. Thanks for everything.,billing
+T-1011,Password reset email never arrives,"I requested a password reset three times in the last hour and nothing has arrived, not even in spam. Is the email system down?",account_access
+T-1012,Question about your office,Hi! Do you have an office in Lisbon? We'd love to drop by and say hello next time we're in town.,other
+T-1013,Wrong totals in monthly report,"The monthly summary says 1,204 orders for September but when I export the raw data I count 1,187. Which one is right?",bug
+T-1014,Factura duplicada,"Hola, este mes nos han cobrado dos veces la suscripción y en la web solo aparece una factura. ¿Podéis revisarlo y devolvernos el importe duplicado? Gracias.",billing
+T-1015,Export invoices as CSV,Could you let us download all our invoices as a single CSV? Our finance team has to copy them by hand every quarter.,feature_request
+T-1016,Remove ex-employee's access,"Juan left the company last Friday. Please remove his user from our workspace, he was an admin and I can't do it myself because I'm only an editor.",account_access
+T-1017,Love the new calendar view,"Just wanted to say the new calendar view is great, the whole team is using it. Keep it up!",other
+T-1018,Logged out every few minutes,Since this morning the app logs me out every 5 minutes and I have to sign in again. Colleagues on the same network have the same problem.,bug
+T-1019,Discount for nonprofits?,"We're a small registered charity. Do you offer a nonprofit discount, and if so, how do we apply it to our current plan?",billing
+T-1020,"Integration with our calendar, broken or missing?","We expected meetings to sync to Outlook automatically, but nothing shows up. Is this supposed to work, or is it only for Google Calendar?",other
